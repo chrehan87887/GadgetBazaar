@@ -1,0 +1,144 @@
+@model ProductDetailsViewModel
+@{
+    ViewData["Title"] = Model.Product.Name;
+    ViewBag.Ratings = Model.RelatedRatings;
+    var p = Model.Product;
+}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+        <li class="breadcrumb-item"><a asp-controller="Products" asp-action="Index" asp-route-categoryId="@p.CategoryId">@p.Category.Name</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@p.Name</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <img src="@(p.ImageUrl ?? "/images/products/placeholder.svg")" alt="@p.Name" class="details-img shadow-sm" />
+    </div>
+    <div class="col-md-6">
+        <span class="badge bg-light text-dark">@p.Category.Name</span>
+        <h1 class="h3 mt-2">@p.Name</h1>
+        <div class="mb-2">
+            @if (Model.Reviews.Count > 0)
+            {
+                <span class="star-rating">@string.Concat(Enumerable.Repeat("★", (int)Math.Round(Model.AverageRating)))</span>
+                <span class="text-muted">@Model.AverageRating.ToString("0.0") average from @Model.Reviews.Count review(s)</span>
+            }
+            else
+            {
+                <span class="text-muted">No reviews yet — be the first after delivery.</span>
+            }
+        </div>
+        <div class="fs-3 fw-bold">
+            @PricingRules.FormatPkr(p.Price)
+            @if (p.CompareAtPrice.HasValue)
+            {
+                <span class="fs-5 text-muted text-decoration-line-through">@PricingRules.FormatPkr(p.CompareAtPrice.Value)</span>
+                <span class="badge bg-danger">Save @PricingRules.FormatPkr(p.CompareAtPrice.Value - p.Price)</span>
+            }
+        </div>
+        <p class="@(p.StockQuantity > 5 ? "text-success" : p.StockQuantity > 0 ? "text-warning" : "text-danger") fw-semibold">@p.AvailabilityText</p>
+        <p>@p.Description</p>
+        <p class="small text-muted">SKU: @p.Sku &nbsp;•&nbsp; Delivery Rs 250 (free on orders of Rs 5,000+) &nbsp;•&nbsp; Cash on Delivery</p>
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <form method="post" asp-controller="Cart" asp-action="Add" class="d-flex gap-2 align-items-end">
+                <input type="hidden" name="productId" value="@p.Id" />
+                <div>
+                    <label class="form-label" for="quantity">Quantity</label>
+                    <input id="quantity" name="quantity" type="number" min="1" max="@Math.Max(p.StockQuantity, 1)" value="1" class="form-control qty-input" />
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg" @(p.IsInStock ? "" : "disabled")>
+                    @(p.IsInStock ? "Add to Cart" : "Out of Stock")
+                </button>
+            </form>
+        }
+        else
+        {
+            <a class="btn btn-primary btn-lg" asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Context.Request.Path">Login to Buy</a>
+        }
+    </div>
+</div>
+
+<hr class="my-5" />
+<h2 class="h4">Customer reviews</h2>
+@if (Model.Reviews.Count == 0)
+{
+    <p class="text-muted">No reviews yet for this product.</p>
+}
+else
+{
+    foreach (var review in Model.Reviews)
+    {
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <span class="star-rating">@string.Concat(Enumerable.Repeat("★", review.Rating))</span>
+                @if (!string.IsNullOrWhiteSpace(review.Title))
+                {
+                    <strong class="ms-2">@review.Title</strong>
+                }
+                <p class="mb-1 mt-2">@review.Comment</p>
+                <div class="small text-muted">By @review.User.FullName • @review.CreatedAt.ToString("dd MMM yyyy") • Verified purchase</div>
+            </div>
+        </div>
+    }
+}
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    if (Model.CanReview)
+    {
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-body">
+                <h3 class="h5">@(Model.OwnReview is null ? "Write a review" : "Update your review")</h3>
+                <form method="post" asp-controller="Reviews" asp-action="Create">
+                    <input type="hidden" name="ProductId" value="@p.Id" />
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label" for="rating">Rating</label>
+                            <select id="rating" name="Rating" class="form-select" required>
+                                @for (var i = 5; i >= 1; i--)
+                                {
+                                    <option value="@i" selected="@((Model.OwnReview?.Rating ?? 5) == i)">@i star@(i == 1 ? "" : "s")</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-9">
+                            <label class="form-label" for="title">Title (optional)</label>
+                            <input id="title" name="Title" maxlength="120" class="form-control" value="@Model.OwnReview?.Title" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="comment">Your review</label>
+                            <textarea id="comment" name="Comment" rows="3" maxlength="1000" class="form-control" required>@Model.OwnReview?.Comment</textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-warning mt-3">@(Model.OwnReview is null ? "Submit review" : "Save changes")</button>
+                </form>
+                @if (Model.OwnReview is not null)
+                {
+                    <form method="post" asp-controller="Reviews" asp-action="Delete" class="mt-2">
+                        <input type="hidden" name="id" value="@Model.OwnReview.Id" />
+                        <button type="submit" class="btn btn-outline-danger btn-sm" data-confirm="Delete your review?">Delete my review</button>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-light border mt-4">Only customers whose order for this product has been <strong>delivered</strong> can write a review.</div>
+    }
+}
+
+@if (Model.RelatedProducts.Count > 0)
+{
+    <h2 class="h4 mt-5 mb-3">You may also like</h2>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+        @foreach (var product in Model.RelatedProducts)
+        {
+            <partial name="_ProductCard" model="product" />
+        }
+    </div>
+}

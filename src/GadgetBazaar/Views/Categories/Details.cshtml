@@ -1,0 +1,32 @@
+@model GadgetBazaar.Models.Category
+@{
+    ViewData["Title"] = "Category Details";
+}
+<div class="row">
+    <aside class="col-lg-3">
+        <h1 class="h4 mb-3">Admin Panel</h1>
+        <partial name="_AdminNav" />
+    </aside>
+    <section class="col-lg-9">
+
+        <h2 class="h4 mb-4">Category details</h2>
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Name)</dt>
+                    <dd class="col-sm-9">@Html.DisplayFor(model => model.Name)</dd>
+                    <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Description)</dt>
+                    <dd class="col-sm-9">@Html.DisplayFor(model => model.Description)</dd>
+                    <dt class="col-sm-3">Products</dt>
+                    <dd class="col-sm-9">@Model.Products.Count</dd>
+                    <dt class="col-sm-3">@Html.DisplayNameFor(model => model.CreatedAt)</dt>
+                    <dd class="col-sm-9">@Model.CreatedAt.ToString("dd MMM yyyy")</dd>
+                </dl>
+                <hr />
+                <a class="btn btn-warning" asp-action="Edit" asp-route-id="@Model?.Id">Edit</a>
+                <a class="btn btn-outline-secondary" asp-action="Index">Back to List</a>
+            </div>
+        </div>
+
+    </section>
+</div>

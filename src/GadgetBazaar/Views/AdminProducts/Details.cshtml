@@ -1,0 +1,43 @@
+@model GadgetBazaar.Models.Product
+@{
+    ViewData["Title"] = "Product Details";
+}
+<div class="row">
+    <aside class="col-lg-3">
+        <h1 class="h4 mb-3">Admin Panel</h1>
+        <partial name="_AdminNav" />
+    </aside>
+    <section class="col-lg-9">
+
+        <h2 class="h4 mb-4">Product details</h2>
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                {
+                    <img src="@Model.ImageUrl" alt="@Model.Name" width="220" class="rounded mb-3" />
+                }
+
+                <dl class="row">
+                    <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Name)</dt>
+                    <dd class="col-sm-9">@Html.DisplayFor(model => model.Name)</dd>
+                    <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Sku)</dt>
+                    <dd class="col-sm-9">@Html.DisplayFor(model => model.Sku)</dd>
+                    <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Description)</dt>
+                    <dd class="col-sm-9">@Html.DisplayFor(model => model.Description)</dd>
+                    <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Price)</dt>
+                    <dd class="col-sm-9">@GadgetBazaar.Services.PricingRules.FormatPkr(Model.Price)</dd>
+                    <dt class="col-sm-3">@Html.DisplayNameFor(model => model.StockQuantity)</dt>
+                    <dd class="col-sm-9">@Html.DisplayFor(model => model.StockQuantity)</dd>
+                    <dt class="col-sm-3">@Html.DisplayNameFor(model => model.IsActive)</dt>
+                    <dd class="col-sm-9">@(Model.IsActive ? "Yes" : "No")</dd>
+                    <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Category)</dt>
+                    <dd class="col-sm-9">@Html.DisplayFor(model => model.Category.Name)</dd>
+                </dl>
+
+                <a class="btn btn-warning" asp-action="Edit" asp-route-id="@Model?.Id">Edit</a>
+                <a class="btn btn-outline-secondary" asp-action="Index">Back to List</a>
+            </div>
+        </div>
+
+    </section>
+</div>

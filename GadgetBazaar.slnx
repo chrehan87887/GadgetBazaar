@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/GadgetBazaar/GadgetBazaar.csproj" />
+  <Project Path="tests/GadgetBazaar.Tests/GadgetBazaar.Tests.csproj" />
+</Solution>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - GadgetBazaar</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <div class="top-strip text-center">
+            Free delivery on orders of Rs 5,000+ &nbsp;•&nbsp; Cash on Delivery all over Pakistan
+        </div>
+        <nav class="navbar navbar-expand-lg navbar-dark gb-navbar">
+            <div class="container">
+                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark">GB</span> Gadget<span class="text-warning">Bazaar</span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                        aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <form class="d-flex mx-lg-4 my-2 my-lg-0 flex-grow-1" method="get" asp-controller="Products" asp-action="Index" role="search">
+                        <input class="form-control me-2" type="search" name="search" placeholder="Search chargers, earbuds, power banks..." aria-label="Search products" />
+                        <button class="btn btn-warning" type="submit">Search</button>
+                    </form>
+                    <ul class="navbar-nav ms-auto align-items-lg-center">
+                        <li class="nav-item"><a class="nav-link" asp-controller="Products" asp-action="Index">Shop</a></li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link position-relative" asp-controller="Cart" asp-action="Index">
+                                    Cart @await Component.InvokeAsync("CartBadge")
+                                </a>
+                            </li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Orders" asp-action="Index">My Orders</a></li>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item"><a class="nav-link text-warning fw-semibold" asp-controller="Admin" asp-action="Index">Admin</a></li>
+                            }
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    @(User.Identity?.Name)
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" asp-controller="Profile" asp-action="Index">My Profile</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Profile" asp-action="ChangePassword">Change Password</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <form method="post" asp-area="Identity" asp-page="/Account/Logout" class="px-3 py-1">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger w-100">Logout</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-area="Identity" asp-page="/Account/Login">Login</a></li>
+                            <li class="nav-item ms-lg-2"><a class="btn btn-warning btn-sm" asp-area="Identity" asp-page="/Account/Register">Register</a></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container py-4">
+        @if (TempData["Success"] is string success)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @success
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["Error"] is string error)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @error
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="gb-footer mt-5">
+        <div class="container py-4">
+            <div class="row">
+                <div class="col-md-4">
+                    <h6 class="text-white">GadgetBazaar</h6>
+                    <p class="small">Original mobile accessories store for Pakistan: chargers, audio, cases, power banks and smart gadgets with Cash on Delivery.</p>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="text-white">Shop</h6>
+                    <ul class="list-unstyled small">
+                        <li><a asp-controller="Products" asp-action="Index">All products</a></li>
+                        <li><a asp-controller="Cart" asp-action="Index">Shopping cart</a></li>
+                        <li><a asp-controller="Orders" asp-action="Index">Track my orders</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="text-white">Help</h6>
+                    <ul class="list-unstyled small">
+                        <li><a asp-controller="Home" asp-action="Privacy">Privacy policy</a></li>
+                        <li>Delivery: Rs 250, free on orders of Rs 5,000+</li>
+                        <li>Payment: Cash on Delivery</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="border-secondary" />
+            <p class="small mb-0">© @DateTime.UtcNow.Year GadgetBazaar — ASP.NET Core MVC semester project.</p>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

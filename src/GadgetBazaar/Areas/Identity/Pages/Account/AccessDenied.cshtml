@@ -1,0 +1,16 @@
+@page
+@model AccessDeniedModel
+@{
+    ViewData["Title"] = "Access denied";
+}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4 text-center">
+                <h1 class="h4 text-danger mb-3">@ViewData["Title"]</h1>
+                <p>You do not have access to this resource.</p>
+                <a class="btn btn-primary" asp-area="" asp-controller="Home" asp-action="Index">Go to home page</a>
+            </div>
+        </div>
+    </div>
+</div>

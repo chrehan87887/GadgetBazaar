@@ -1,0 +1,10 @@
+**/bin
+**/obj
+.git
+.vs
+TestResults
+*.db
+.env
+docs
+tests
+README.md

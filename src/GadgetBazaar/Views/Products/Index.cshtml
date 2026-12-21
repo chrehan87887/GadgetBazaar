@@ -1,0 +1,64 @@
+@model ProductListViewModel
+@{
+    ViewData["Title"] = "Shop";
+    ViewBag.Ratings = Model.Ratings;
+}
+<h1 class="h3 mb-4">Shop GadgetBazaar</h1>
+<div class="row">
+    <aside class="col-lg-3 mb-4">
+        <form method="get" asp-controller="Products" asp-action="Index" class="card shadow-sm border-0">
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label" for="search">Search by name</label>
+                    <input id="search" name="search" value="@Model.Search" class="form-control" placeholder="e.g. earbuds" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="categoryId">Category</label>
+                    <select id="categoryId" name="categoryId" class="form-select">
+                        <option value="">All categories</option>
+                        @foreach (var category in Model.Categories)
+                        {
+                            <option value="@category.Id" selected="@(Model.CategoryId == category.Id)">@category.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="sort">Sort</label>
+                    <select id="sort" name="sort" class="form-select">
+                        <option value="newest" selected="@(Model.Sort == "newest")">Newest first</option>
+                        <option value="price-asc" selected="@(Model.Sort == "price-asc")">Price: low to high</option>
+                        <option value="price-desc" selected="@(Model.Sort == "price-desc")">Price: high to low</option>
+                        <option value="name" selected="@(Model.Sort == "name")">Name A–Z</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Apply filters</button>
+                <a class="btn btn-outline-secondary w-100 mt-2" asp-controller="Products" asp-action="Index">Clear</a>
+            </div>
+        </form>
+        <div class="list-group mt-3 shadow-sm">
+            <a class="list-group-item list-group-item-action @(Model.CategoryId is null ? "active" : "")"
+               asp-controller="Products" asp-action="Index">All categories</a>
+            @foreach (var category in Model.Categories)
+            {
+                <a class="list-group-item list-group-item-action @(Model.CategoryId == category.Id ? "active" : "")"
+                   asp-controller="Products" asp-action="Index" asp-route-categoryId="@category.Id">@category.Name</a>
+            }
+        </div>
+    </aside>
+    <section class="col-lg-9">
+        <p class="text-muted">@Model.Products.Count product(s) found</p>
+        @if (Model.Products.Count == 0)
+        {
+            <div class="alert alert-info">No products match your search. Try a different name or category.</div>
+        }
+        else
+        {
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-4">
+                @foreach (var product in Model.Products)
+                {
+                    <partial name="_ProductCard" model="product" />
+                }
+            </div>
+        }
+    </section>
+</div>

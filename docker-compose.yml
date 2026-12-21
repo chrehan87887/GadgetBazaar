@@ -1,0 +1,51 @@
+# GadgetBazaar: ASP.NET Core MVC app + Microsoft SQL Server.
+# Usage:
+#   1. cp .env.example .env   (then edit the passwords in .env)
+#   2. docker compose up --build
+#   3. Open http://localhost:8080
+# The app applies EF Core migrations and seeds demo data on first start.
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: gadgetbazaar-db
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}"
+      MSSQL_PID: "Developer"
+    ports:
+      - "1433:1433"
+    volumes:
+      - gadgetbazaar-sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: gadgetbazaar-web
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Production"
+      ASPNETCORE_URLS: "http://+:8080"
+      DatabaseProvider: "SqlServer"
+      # Connection string is injected from the environment - never committed.
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=GadgetBazaarDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;MultipleActiveResultSets=true"
+      Seed__AdminEmail: "${SEED_ADMIN_EMAIL:-admin@gadgetbazaar.pk}"
+      Seed__AdminPassword: "${SEED_ADMIN_PASSWORD:-Admin@123}"
+      Seed__CustomerEmail: "${SEED_CUSTOMER_EMAIL:-customer@gadgetbazaar.pk}"
+      Seed__CustomerPassword: "${SEED_CUSTOMER_PASSWORD:-Customer@123}"
+    ports:
+      - "8080:8080"
+    volumes:
+      - gadgetbazaar-uploads:/app/wwwroot/uploads
+
+volumes:
+  gadgetbazaar-sqldata:
+  gadgetbazaar-uploads:

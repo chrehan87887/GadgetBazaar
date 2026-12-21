@@ -1,0 +1,75 @@
+@model Order
+@{
+    ViewData["Title"] = "Order Details";
+}
+<div class="row">
+    <aside class="col-lg-3">
+        <h1 class="h4 mb-3">Admin Panel</h1>
+        <partial name="_AdminNav" />
+    </aside>
+    <section class="col-lg-9">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 mb-0">Order @Model.OrderNumber</h2>
+            <partial name="_OrderStatusBadge" model="Model.Status" />
+        </div>
+        <p class="text-muted">Placed @Model.PlacedAt.ToString("dd MMM yyyy, hh:mm tt") UTC by @Model.User.FullName (@Model.User.Email)</p>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Product</th><th>Unit price</th><th>Qty</th><th>Line total</th><th>Stock now</th></tr></thead>
+                    <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td>@item.ProductName</td>
+                            <td>@PricingRules.FormatPkr(item.UnitPrice)</td>
+                            <td>@item.Quantity</td>
+                            <td class="fw-semibold">@PricingRules.FormatPkr(item.LineTotal)</td>
+                            <td>@item.Product.StockQuantity</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100"><div class="card-body">
+                    <h3 class="h6">Deliver to</h3>
+                    <div><strong>@Model.ShippingName</strong></div>
+                    <div>@Model.ShippingAddress, @Model.ShippingCity</div>
+                    <div class="text-muted">@Model.ShippingPhone</div>
+                    <hr />
+                    <div>Subtotal: @PricingRules.FormatPkr(Model.Subtotal)</div>
+                    <div>Delivery: @(Model.DeliveryFee == 0 ? "FREE" : PricingRules.FormatPkr(Model.DeliveryFee))</div>
+                    <div class="fw-bold">Total: @PricingRules.FormatPkr(Model.TotalAmount)</div>
+                    <div class="small text-muted">Payment: Cash on Delivery — @(Model.Payment?.Status.ToString() ?? "-")</div>
+                </div></div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100"><div class="card-body">
+                    <h3 class="h6">Update order status</h3>
+                    <form method="post" asp-controller="AdminOrders" asp-action="UpdateStatus">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <select name="status" class="form-select mb-3">
+                            @foreach (var status in Enum.GetValues<OrderStatus>())
+                            {
+                                <option value="@status" selected="@(Model.Status == status)">@status</option>
+                            }
+                        </select>
+                        <button type="submit" class="btn btn-primary">Save status</button>
+                    </form>
+                    <p class="small text-muted mt-3 mb-0">
+                        Marking <strong>Delivered</strong> records the COD payment as Paid.
+                        Marking <strong>Cancelled</strong> restores product stock (once only).
+                    </p>
+                </div></div>
+            </div>
+        </div>
+        <a class="btn btn-outline-secondary mt-4" asp-controller="AdminOrders" asp-action="Index">Back to orders</a>
+
+    </section>
+</div>

@@ -1,0 +1,58 @@
+@model Product
+@{
+    var ratings = ViewBag.Ratings as Dictionary<int, (double Average, int Count)>;
+    var hasRating = ratings is not null && ratings.TryGetValue(Model.Id, out var rating);
+    var avg = hasRating ? ratings![Model.Id].Average : 0;
+    var count = hasRating ? ratings![Model.Id].Count : 0;
+}
+<div class="col">
+    <div class="card product-card h-100 shadow-sm">
+        <a asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id">
+            <img src="@(Model.ImageUrl ?? "/images/products/placeholder.svg")" class="card-img-top product-img" alt="@Model.Name" />
+        </a>
+        <div class="card-body d-flex flex-column">
+            <span class="badge bg-light text-dark align-self-start mb-2">@Model.Category.Name</span>
+            <h6 class="card-title">
+                <a class="text-decoration-none text-dark" asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id">@Model.Name</a>
+            </h6>
+            <div class="small mb-1">
+                @if (count > 0)
+                {
+                    <span class="text-warning">@string.Concat(Enumerable.Repeat("★", (int)Math.Round(avg)))</span>
+                    <span class="text-muted">@avg.ToString("0.0") (@count review@(count == 1 ? "" : "s"))</span>
+                }
+                else
+                {
+                    <span class="text-muted">No reviews yet</span>
+                }
+            </div>
+            <div class="mt-auto">
+                <div>
+                    <span class="fw-bold fs-5">@PricingRules.FormatPkr(Model.Price)</span>
+                    @if (Model.CompareAtPrice.HasValue)
+                    {
+                        <span class="text-muted text-decoration-line-through ms-1">@PricingRules.FormatPkr(Model.CompareAtPrice.Value)</span>
+                    }
+                </div>
+                <div class="small @(Model.StockQuantity > 5 ? "text-success" : Model.StockQuantity > 0 ? "text-warning" : "text-danger")">
+                    @Model.AvailabilityText
+                </div>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form method="post" asp-controller="Cart" asp-action="Add" class="mt-2">
+                        <input type="hidden" name="productId" value="@Model.Id" />
+                        <input type="hidden" name="quantity" value="1" />
+                        <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                        <button type="submit" class="btn btn-primary w-100" @(Model.IsInStock ? "" : "disabled")>
+                            @(Model.IsInStock ? "Add to Cart" : "Out of Stock")
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <a class="btn btn-outline-primary w-100 mt-2" asp-area="Identity" asp-page="/Account/Login">Login to Buy</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

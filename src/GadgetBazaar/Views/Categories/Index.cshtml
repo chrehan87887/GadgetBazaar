@@ -1,0 +1,48 @@
+@model IEnumerable<GadgetBazaar.Models.Category>
+@{
+    ViewData["Title"] = "Manage Categories";
+}
+<div class="row">
+    <aside class="col-lg-3">
+        <h1 class="h4 mb-3">Admin Panel</h1>
+        <partial name="_AdminNav" />
+    </aside>
+    <section class="col-lg-9">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 mb-0">Categories</h2>
+            <a class="btn btn-warning" asp-action="Create">Add category</a>
+        </div>
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>@Html.DisplayNameFor(model => model.Name)</th>
+                            <th>@Html.DisplayNameFor(model => model.Description)</th>
+                            <th>Products</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@Html.DisplayFor(modelItem => item.Name)</td>
+                            <td>@Html.DisplayFor(modelItem => item.Description)</td>
+                            <td>@item.Products.Count</td>
+                            <td class="text-nowrap">
+                                <a class="btn btn-outline-primary btn-sm" asp-controller="Products" asp-action="Index" asp-route-categoryId="@item.Id">View products</a>
+                                <a class="btn btn-outline-primary btn-sm" asp-action="Details" asp-route-id="@item.Id">Details</a>
+                                <a class="btn btn-outline-primary btn-sm" asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                                <a class="btn btn-outline-danger btn-sm" asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+</div>

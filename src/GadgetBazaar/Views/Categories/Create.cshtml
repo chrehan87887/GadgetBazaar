@@ -1,0 +1,44 @@
+@model GadgetBazaar.Models.Category
+@{
+    ViewData["Title"] = "Add category";
+}
+<div class="row">
+    <aside class="col-lg-3">
+        <h1 class="h4 mb-3">Admin Panel</h1>
+        <partial name="_AdminNav" />
+    </aside>
+    <section class="col-lg-9">
+
+        <h2 class="h4 mb-4">Add category</h2>
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <form asp-action="Create">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description" rows="3" class="form-control"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="ImageUrl" class="form-label"></label>
+                        <input asp-for="ImageUrl" class="form-control" />
+                        <span asp-validation-for="ImageUrl" class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-warning">Create</button>
+                    <a class="btn btn-outline-secondary" asp-action="Index">Back to List</a>
+                </form>
+            </div>
+        </div>
+
+    </section>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,0 +1,52 @@
+@model List<CustomerListItem>
+@{
+    ViewData["Title"] = "Manage Customers";
+}
+<div class="row">
+    <aside class="col-lg-3">
+        <h1 class="h4 mb-3">Admin Panel</h1>
+        <partial name="_AdminNav" />
+    </aside>
+    <section class="col-lg-9">
+
+        <h2 class="h4 mb-3">Customers</h2>
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Customer</th><th>Joined</th><th>Orders</th><th>Total spent</th><th>Account</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><div class="fw-semibold">@item.User.FullName</div><div class="small text-muted">@item.User.Email</div></td>
+                            <td>@item.User.CreatedAt.ToString("dd MMM yyyy")</td>
+                            <td>@item.OrderCount</td>
+                            <td>@PricingRules.FormatPkr(item.TotalSpent)</td>
+                            <td>
+                                @if (item.IsLockedOut)
+                                {
+                                    <span class="badge bg-danger">Locked</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">Active</span>
+                                }
+                            </td>
+                            <td>
+                                <form method="post" asp-controller="AdminCustomers" asp-action="ToggleLock">
+                                    <input type="hidden" name="id" value="@item.User.Id" />
+                                    <button type="submit" class="btn btn-outline-@(item.IsLockedOut ? "success" : "danger") btn-sm"
+                                            data-confirm="@(item.IsLockedOut ? "Unlock this customer?" : "Lock this customer? They will not be able to log in.")">
+                                        @(item.IsLockedOut ? "Unlock" : "Lock")
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+</div>

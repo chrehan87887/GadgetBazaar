@@ -1,0 +1,35 @@
+@model GadgetBazaar.Models.Category
+@{
+    ViewData["Title"] = "Delete Category";
+}
+<div class="row">
+    <aside class="col-lg-3">
+        <h1 class="h4 mb-3">Admin Panel</h1>
+        <partial name="_AdminNav" />
+    </aside>
+    <section class="col-lg-9">
+
+        <h2 class="h4 mb-4">Delete category</h2>
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <p>Are you sure you want to delete <strong>@Model.Name</strong>?</p>
+                @if (Model.Products.Count > 0)
+                {
+                    <div class="alert alert-warning">This category still has @Model.Products.Count product(s), so it cannot be deleted. Move or delete those products first.</div>
+                }
+                <dl class="row">
+                    <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Name)</dt>
+                    <dd class="col-sm-9">@Html.DisplayFor(model => model.Name)</dd>
+                    <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Description)</dt>
+                    <dd class="col-sm-9">@Html.DisplayFor(model => model.Description)</dd>
+                </dl>
+                <form asp-action="Delete">
+                    <input type="hidden" asp-for="Id" />
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                    <a class="btn btn-outline-secondary" asp-action="Index">Back to List</a>
+                </form>
+            </div>
+        </div>
+
+    </section>
+</div>

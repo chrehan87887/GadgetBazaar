@@ -1,0 +1,78 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "My Profile";
+    var addresses = ViewBag.Addresses as List<Address> ?? new List<Address>();
+}
+<h1 class="h3 mb-4">My Profile</h1>
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h2 class="h5">Personal information</h2>
+                <form method="post" asp-controller="Profile" asp-action="Index">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <div class="mb-3">
+                        <label class="form-label">Email (login)</label>
+                        <input class="form-control" value="@Model.Email" disabled />
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="FullName" class="form-label"></label>
+                        <input asp-for="FullName" class="form-control" />
+                        <span asp-validation-for="FullName" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="PhoneNumber" class="form-label"></label>
+                        <input asp-for="PhoneNumber" class="form-control" placeholder="03XX-XXXXXXX" />
+                        <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="City" class="form-label"></label>
+                        <input asp-for="City" class="form-control" />
+                        <span asp-validation-for="City" class="text-danger"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="DateOfBirth" class="form-label"></label>
+                        <input asp-for="DateOfBirth" class="form-control" />
+                        <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save profile</button>
+                    <a class="btn btn-outline-secondary" asp-controller="Profile" asp-action="ChangePassword">Change password</a>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 mb-0">Delivery addresses</h2>
+            <a class="btn btn-warning btn-sm" asp-controller="Profile" asp-action="AddAddress">Add address</a>
+        </div>
+        @if (addresses.Count == 0)
+        {
+            <div class="alert alert-info">No saved addresses yet. Add one to check out faster.</div>
+        }
+        @foreach (var address in addresses)
+        {
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body d-flex justify-content-between">
+                    <div>
+                        <strong>@address.FullName</strong>
+                        @if (address.IsDefault)
+                        {
+                            <span class="badge bg-success ms-2">Default</span>
+                        }
+                        <div>@address.StreetAddress, @address.City @(string.IsNullOrWhiteSpace(address.Province) ? "" : ", " + address.Province) @address.PostalCode</div>
+                        <div class="text-muted small">@address.Phone</div>
+                    </div>
+                    <div class="text-nowrap">
+                        <a class="btn btn-outline-primary btn-sm" asp-controller="Profile" asp-action="EditAddress" asp-route-id="@address.Id">Edit</a>
+                        <form method="post" asp-controller="Profile" asp-action="DeleteAddress" class="d-inline">
+                            <input type="hidden" name="id" value="@address.Id" />
+                            <button type="submit" class="btn btn-outline-danger btn-sm" data-confirm="Delete this address?">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

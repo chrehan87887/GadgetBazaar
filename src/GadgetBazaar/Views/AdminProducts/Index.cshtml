@@ -1,0 +1,47 @@
+@model IEnumerable<GadgetBazaar.Models.Product>
+@{
+    ViewData["Title"] = "Manage Products";
+}
+<div class="row">
+    <aside class="col-lg-3">
+        <h1 class="h4 mb-3">Admin Panel</h1>
+        <partial name="_AdminNav" />
+    </aside>
+    <section class="col-lg-9">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 mb-0">Products</h2>
+            <a class="btn btn-warning" asp-action="Create">Add product</a>
+        </div>
+        <form method="get" class="d-flex gap-2 mb-3">
+            <input name="search" value="@ViewBag.Search" class="form-control" placeholder="Search by name or SKU" />
+            <button class="btn btn-outline-primary" type="submit">Search</button>
+        </form>
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th></th><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Active</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><img src="@(item.ImageUrl ?? "/images/products/placeholder.svg")" alt="@item.Name" width="56" height="42" class="rounded object-fit-cover" /></td>
+                            <td><div class="fw-semibold">@Html.DisplayFor(modelItem => item.Name)</div><div class="small text-muted">@Html.DisplayFor(modelItem => item.Sku)</div></td>
+                            <td>@Html.DisplayFor(modelItem => item.Category.Name)</td>
+                            <td>@GadgetBazaar.Services.PricingRules.FormatPkr(item.Price)</td>
+                            <td><span class="badge @(item.StockQuantity == 0 ? "bg-danger" : item.StockQuantity <= 5 ? "bg-warning text-dark" : "bg-success")">@item.StockQuantity</span></td>
+                            <td>@(item.IsActive ? "Yes" : "No")</td>
+                            <td class="text-nowrap">
+                                <a class="btn btn-outline-primary btn-sm" asp-action="Details" asp-route-id="@item.Id">Details</a>
+                                <a class="btn btn-outline-primary btn-sm" asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                                <a class="btn btn-outline-danger btn-sm" asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+</div>

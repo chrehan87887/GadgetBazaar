@@ -1,0 +1,51 @@
+@model HomeViewModel
+@{
+    ViewData["Title"] = "Home";
+    ViewBag.Ratings = Model.Ratings;
+}
+<section class="hero mb-5">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <h1 class="display-6 fw-bold">Mobile accessories that keep up with you.</h1>
+            <p class="lead mb-4">Fast chargers, earbuds, power banks and protection gear — delivered anywhere in Pakistan with Cash on Delivery. Free delivery on orders of Rs 5,000 or more.</p>
+            <a class="btn btn-warning btn-lg me-2" asp-controller="Products" asp-action="Index">Shop all products</a>
+            <a class="btn btn-outline-light btn-lg" asp-area="Identity" asp-page="/Account/Register">Create account</a>
+        </div>
+        <div class="col-lg-4 text-center d-none d-lg-block">
+            <div class="display-1 fw-bold">GB</div>
+            <div>GadgetBazaar</div>
+        </div>
+    </div>
+</section>
+
+<h2 class="h4 mb-3">Shop by category</h2>
+<div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3 mb-5">
+    @foreach (var category in Model.Categories)
+    {
+        <div class="col">
+            <a class="category-tile" asp-controller="Products" asp-action="Index" asp-route-categoryId="@category.Id">
+                <div class="fw-semibold">@category.Name</div>
+                <div class="small text-muted">@category.Description</div>
+            </a>
+        </div>
+    }
+</div>
+
+@if (Model.FeaturedProducts.Count > 0)
+{
+    <h2 class="h4 mb-3">Deals of the week</h2>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4 mb-5">
+        @foreach (var product in Model.FeaturedProducts)
+        {
+            <partial name="_ProductCard" model="product" />
+        }
+    </div>
+}
+
+<h2 class="h4 mb-3">Latest products</h2>
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+    @foreach (var product in Model.LatestProducts)
+    {
+        <partial name="_ProductCard" model="product" />
+    }
+</div>

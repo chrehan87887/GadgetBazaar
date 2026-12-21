@@ -1,0 +1,116 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+<h1 class="h3 mb-4">Checkout</h1>
+<form method="post" asp-controller="Checkout" asp-action="PlaceOrder">
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <h2 class="h5">Delivery address</h2>
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <span asp-validation-for="SelectedAddressId" class="text-danger"></span>
+                    <div id="savedAddresses">
+                        @foreach (var address in Model.Addresses)
+                        {
+                            <div class="form-check border rounded p-3 mb-2">
+                                <input class="form-check-input" type="radio" name="SelectedAddressId" id="addr-@address.Id"
+                                       value="@address.Id" checked="@(Model.SelectedAddressId == address.Id)" />
+                                <label class="form-check-label" for="addr-@address.Id">
+                                    <strong>@address.FullName</strong>
+                                    @if (address.IsDefault)
+                                    {
+                                        <span class="badge bg-success">Default</span>
+                                    }
+                                    <br />@address.StreetAddress, @address.City @address.PostalCode
+                                    <br /><span class="text-muted">@address.Phone</span>
+                                </label>
+                            </div>
+                        }
+                        @if (Model.Addresses.Count == 0)
+                        {
+                            <p class="text-muted">You have no saved address yet — add one below.</p>
+                        }
+                    </div>
+                    <div class="form-check mt-3">
+                        <input class="form-check-input" type="checkbox" id="useNewAddress" name="UseNewAddress" value="true" checked="@Model.UseNewAddress" />
+                        <label class="form-check-label" for="useNewAddress">Deliver to a new address</label>
+                    </div>
+                    <div id="newAddressForm" class="mt-3" style="display:none">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="NewAddress_FullName">Full name</label>
+                                <input id="NewAddress_FullName" name="NewAddress.FullName" value="@Model.NewAddress.FullName" class="form-control" />
+                                <span class="text-danger">@Html.ValidationMessage("NewAddress.FullName")</span>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="NewAddress_Phone">Phone</label>
+                                <input id="NewAddress_Phone" name="NewAddress.Phone" value="@Model.NewAddress.Phone" class="form-control" placeholder="03XX-XXXXXXX" />
+                                <span class="text-danger">@Html.ValidationMessage("NewAddress.Phone")</span>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="NewAddress_StreetAddress">Street address</label>
+                                <input id="NewAddress_StreetAddress" name="NewAddress.StreetAddress" value="@Model.NewAddress.StreetAddress" class="form-control" placeholder="House, street, area" />
+                                <span class="text-danger">@Html.ValidationMessage("NewAddress.StreetAddress")</span>
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label" for="NewAddress_City">City</label>
+                                <input id="NewAddress_City" name="NewAddress.City" value="@Model.NewAddress.City" class="form-control" />
+                                <span class="text-danger">@Html.ValidationMessage("NewAddress.City")</span>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="NewAddress_Province">Province</label>
+                                <input id="NewAddress_Province" name="NewAddress.Province" value="@Model.NewAddress.Province" class="form-control" />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label" for="NewAddress_PostalCode">Postal code</label>
+                                <input id="NewAddress_PostalCode" name="NewAddress.PostalCode" value="@Model.NewAddress.PostalCode" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5">Payment method</h2>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" checked disabled id="cod" />
+                        <label class="form-check-label" for="cod">
+                            <strong>Cash on Delivery</strong> — pay in cash when your order arrives.
+                        </label>
+                    </div>
+                    <p class="small text-muted mb-0 mt-2">We never ask for or store card details.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5">Order summary</h2>
+                    @foreach (var item in Model.Cart.Items)
+                    {
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>@item.Product.Name <span class="text-muted">× @item.Quantity</span></span>
+                            <span>@PricingRules.FormatPkr(item.Product.Price * item.Quantity)</span>
+                        </div>
+                    }
+                    <hr />
+                    <div class="d-flex justify-content-between"><span>Subtotal</span><span>@PricingRules.FormatPkr(Model.Subtotal)</span></div>
+                    <div class="d-flex justify-content-between">
+                        <span>Delivery</span>
+                        <span>@(Model.DeliveryFee == 0 ? "FREE" : PricingRules.FormatPkr(Model.DeliveryFee))</span>
+                    </div>
+                    <div class="d-flex justify-content-between fw-bold fs-5 mt-2">
+                        <span>Final payable amount</span><span>@PricingRules.FormatPkr(Model.Total)</span>
+                    </div>
+                    <button type="submit" class="btn btn-warning btn-lg w-100 mt-3">Place Order (Cash on Delivery)</button>
+                    <a class="btn btn-outline-secondary w-100 mt-2" asp-controller="Cart" asp-action="Index">Back to cart</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
